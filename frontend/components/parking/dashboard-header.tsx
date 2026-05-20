@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
+import { useAuthStore } from "@/lib/auth-store"
 
 const NAV = [
   { href: "/", label: "Plan" },
@@ -17,6 +18,17 @@ const NAV = [
 
 export function DashboardHeader() {
   const pathname = usePathname()
+  const user = useAuthStore((state) => state.user)
+  const role = useAuthStore((state) => state.role)
+  const logout = useAuthStore((state) => state.logout)
+
+  const name = user?.full_name || "Aymen Slimani"
+  const initials = name
+    .split(/\s+/)
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-md">
@@ -75,18 +87,27 @@ export function DashboardHeader() {
           <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-accent" />
         </Button>
 
-        <div className="flex items-center gap-2.5 rounded-lg border border-border/60 bg-card/60 px-2.5 py-1.5">
-          <Avatar className="h-7 w-7">
-            <AvatarFallback className="bg-primary/15 text-xs font-medium text-primary">AS</AvatarFallback>
-          </Avatar>
-          <div className="hidden text-left leading-tight sm:block">
-            <p className="text-xs font-medium text-foreground">AYMEN SLIMANI</p>
-            <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
-              <MapPin className="h-2.5 w-2.5" />
-              Operator
-            </p>
+        {!user ? (
+          <Button asChild size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10">
+            <Link href="/login">Sign In</Link>
+          </Button>
+        ) : (
+          <div className="flex items-center gap-2.5 rounded-lg border border-border/60 bg-card/60 px-2.5 py-1.5">
+            <Avatar className="h-7 w-7">
+              <AvatarFallback className="bg-primary/15 text-xs font-medium text-primary">{initials}</AvatarFallback>
+            </Avatar>
+            <div className="hidden text-left leading-tight sm:block">
+              <p className="text-xs font-medium text-foreground">{name}</p>
+              <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <MapPin className="h-2.5 w-2.5" />
+                {role ? role.charAt(0).toUpperCase() + role.slice(1) : "Operator"}
+              </p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={logout} className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground">
+              Logout
+            </Button>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Mobile nav */}
